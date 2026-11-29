@@ -13,7 +13,7 @@ An Android and HarmonyOS NEXT remote for Daphile / Lyrion Music Server (LMS 9.x)
 
 - 应用显示名：达菲遥控
 - 包名：`com.daphile.remote`
-- 当前版本：1.9.2（versionCode 14）
+- 当前版本：1.9.3（versionCode 15）
 - 最低系统：Android 8.0（API 26），目标 API 35
 
 #### HarmonyOS NEXT 版本
@@ -182,6 +182,7 @@ app/src/main/java/com/daphile/remote/
 
 ### 版本
 
+- 1.9.3：修复音乐库列表（专辑 / 歌曲 / 艺术家 / 流派 / 年份）翻页卡在首屏 100/200 条的问题。根因是自动翻页的 `LaunchedEffect` 把 `loading` 作为 key，`loadMore()` 置位 `loading` 时会重启并取消在途协程，导致后续分页结果被丢弃；现移除该 key、在独立协程作用域发起翻页，并透传协程取消异常。
 - 1.9.2 鸿蒙版：原生鸿蒙 ArkTS/ArkUI 重写，功能对齐 Android 1.9.2；新增手机/折叠屏/平板/PC 自适应布局与自动识别、设置内手动切换布局、局域网端口扫描发现、分层应用图标、宽屏歌词居中与同步歌词优化；提供可直接安装的签名 HAP（Releases）。
 - 1.9.2：修复音乐库专辑/歌曲/歌单超过 100 条时无法继续加载（不再把 LMS 的本页 `count` 当作总数，改为按实际返回条数翻页，并防止重复项与重复 key）；新增「曲名按文件名显示」与「自动修复乱码」两个设置（设置 → 外观）；示例地址更新为 `192.168.124.88` / LMS `:9000`。
 - 1.9.1：正在播放页的「播放队列」弹层打开时自动滚动定位到当前在播曲目，无需从第一首手动下拉查找。
@@ -214,7 +215,7 @@ An Android remote for a Daphile host on your local network: playback control, li
 
 - App label: 达菲遥控 (Daphile Remote)
 - Package: `com.daphile.remote`
-- Current version: 1.9.2 (versionCode 14)
+- Current version: 1.9.3 (versionCode 15)
 - Minimum: Android 8.0 (API 26), target API 35
 
 #### HarmonyOS NEXT version
@@ -383,6 +384,7 @@ app/src/main/java/com/daphile/remote/
 
 ### Versions
 
+- 1.9.3: Fixed library lists (albums / songs / artists / genres / years) getting stuck at the first 100/200 items. The auto-paging `LaunchedEffect` keyed on `loading`, so setting `loading` inside `loadMore()` restarted the effect and cancelled the in-flight coroutine, discarding the next page. The key is removed, paging now runs in an independent coroutine scope, and cancellation is rethrown instead of being reported as a network error.
 - 1.9.2 (HarmonyOS NEXT): Native ArkTS/ArkUI rewrite aligned with Android 1.9.2; responsive phone/foldable/tablet/PC layouts with auto-detection and manual override, LAN port-scan discovery, layered app icon, centred wide-screen lyrics and synced-lyrics improvements; a signed installable HAP is available in Releases.
 - 1.9.2: Fixed library lists (albums / songs / playlists) stopping at 100 items — LMS `count` is the page size, not the library total, so paging now advances by the number of items actually returned, with duplicate protection; added "Show title from filename" and "Auto-fix garbled text" switches under Settings → Appearance; example address updated to `192.168.124.88` / LMS `:9000`.
 - 1.9.1: The play queue sheet on Now Playing now auto-scrolls to the currently playing track on open, no manual scrolling from the top needed.
