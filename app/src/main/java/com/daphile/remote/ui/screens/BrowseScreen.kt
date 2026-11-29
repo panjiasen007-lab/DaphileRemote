@@ -57,6 +57,7 @@ import com.daphile.remote.ui.common.EmptyState
 import com.daphile.remote.ui.common.PageHeader
 import com.daphile.remote.ui.i18n.strings
 import com.daphile.remote.ui.navigation.Routes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private const val BROWSE_PAGE = 200
@@ -185,6 +186,8 @@ private fun <T> SimplePagedScreen(
                 total = page.total
                 hasMore = page.hasMore
             }
+        } catch (cancel: CancellationException) {
+            throw cancel
         } catch (error: Throwable) {
             errorText = friendlyErrorMessage(error)
         } finally {
@@ -203,6 +206,8 @@ private fun <T> SimplePagedScreen(
             items = page.items
             total = page.total
             hasMore = page.hasMore
+        } catch (cancel: CancellationException) {
+            throw cancel
         } catch (error: Throwable) {
             errorText = friendlyErrorMessage(error)
         } finally {
@@ -210,9 +215,14 @@ private fun <T> SimplePagedScreen(
         }
     }
 
-    LaunchedEffect(lastVisible, items.size, loading, hasMore) {
+    // loading 不能作为 key：loadMore() 一进入就置 loading=true，
+    // 若 key 含 loading，effect 会在请求返回前重启并取消在途协程，
+    // 翻页结果被丢弃，列表永远停在第一个 BROWSE_PAGE。
+    // 在独立 scope 启动，避免滚动改变 lastVisible 时打断在途请求；
+    // 防重入交给 loadMore() 内的 `if (loading || !hasMore) return`。
+    LaunchedEffect(lastVisible, items.size, hasMore) {
         if (!loading && hasMore && lastVisible >= items.size - 3) {
-            loadMore()
+            scope.launch { loadMore() }
         }
     }
 

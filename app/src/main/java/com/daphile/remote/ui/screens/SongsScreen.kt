@@ -49,6 +49,7 @@ import com.daphile.remote.ui.common.EmptyState
 import com.daphile.remote.ui.common.PageHeader
 import com.daphile.remote.ui.i18n.strings
 import com.daphile.remote.ui.common.TrackRow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private const val SONG_PAGE_SIZE = 100
@@ -102,6 +103,8 @@ fun SongsScreen(navController: NavController, modifier: Modifier = Modifier) {
                 total = page.total
                 hasMore = page.hasMore
             }
+        } catch (cancel: CancellationException) {
+            throw cancel
         } catch (error: Throwable) {
             errorText = friendlyErrorMessage(error)
         } finally {
@@ -120,6 +123,8 @@ fun SongsScreen(navController: NavController, modifier: Modifier = Modifier) {
             items = page.items
             total = page.total
             hasMore = page.hasMore
+        } catch (cancel: CancellationException) {
+            throw cancel
         } catch (error: Throwable) {
             errorText = friendlyErrorMessage(error)
         } finally {
@@ -127,9 +132,14 @@ fun SongsScreen(navController: NavController, modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(lastVisible, items.size, loading, hasMore) {
+    // loading 不能作为 key：loadMore() 一进入就置 loading=true，
+    // 若 key 含 loading，effect 会在请求返回前重启并取消在途协程，
+    // 翻页结果被丢弃，列表永远停在第一个 SONG_PAGE_SIZE。
+    // 在独立 scope 启动，避免滚动改变 lastVisible 时打断在途请求；
+    // 防重入交给 loadMore() 内的 `if (loading || !hasMore) return`。
+    LaunchedEffect(lastVisible, items.size, hasMore) {
         if (!loading && hasMore && lastVisible >= items.size - 6) {
-            loadMore()
+            scope.launch { loadMore() }
         }
     }
 
