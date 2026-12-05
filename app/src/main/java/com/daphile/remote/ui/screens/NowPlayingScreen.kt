@@ -122,7 +122,7 @@ import com.daphile.remote.ui.common.CoverArt
 import com.daphile.remote.ui.common.EmptyState
 import com.daphile.remote.ui.common.LyricSpotlight
 import com.daphile.remote.ui.common.PulseRing
-import com.daphile.remote.ui.common.QualityBadge
+import com.daphile.remote.ui.common.QualityBadges
 import com.daphile.remote.ui.common.SpecChip
 import com.daphile.remote.ui.common.ThemeBackdrop
 import com.daphile.remote.ui.common.ThemeScene
@@ -136,7 +136,7 @@ import com.daphile.remote.ui.common.displayArtist
 import com.daphile.remote.ui.common.formatDuration
 import com.daphile.remote.ui.common.formatRemaining
 import com.daphile.remote.ui.common.trackSpecs
-import com.daphile.remote.ui.common.trackQuality
+import com.daphile.remote.ui.common.trackQualities
 import com.daphile.remote.ui.i18n.strings
 import com.daphile.remote.ui.navigation.Routes
 import kotlinx.coroutines.launch
@@ -943,10 +943,10 @@ private fun NowPlayingHeader(track: Track?, nowPlaying: NowPlaying?) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val quality = nowPlaying?.track?.let { trackQuality(it) }
-            if (quality != null) {
+            val qualities = trackQualities(nowPlaying?.track)
+            if (qualities.isNotEmpty()) {
                 Spacer(Modifier.width(8.dp))
-                QualityBadge(quality)
+                QualityBadges(qualities)
             }
         }
         Spacer(Modifier.height(4.dp))

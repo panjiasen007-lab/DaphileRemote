@@ -12,7 +12,7 @@ android {
         applicationId = "com.daphile.remote"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
+        versionCode = 17
         versionName = "1.9.4"
         vectorDrawables { useSupportLibrary = true }
     }

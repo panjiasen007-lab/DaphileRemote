@@ -53,9 +53,9 @@ import com.daphile.remote.ui.common.CoverArt
 import com.daphile.remote.ui.common.EmptyState
 import com.daphile.remote.ui.common.LoadingState
 import com.daphile.remote.ui.common.PageHeader
-import com.daphile.remote.ui.common.QualityBadge
+import com.daphile.remote.ui.common.QualityBadges
 import com.daphile.remote.ui.common.TrackRow
-import com.daphile.remote.ui.common.bestTrackQuality
+import com.daphile.remote.ui.common.bestTrackQualities
 import com.daphile.remote.ui.i18n.strings
 import kotlinx.coroutines.launch
 
@@ -172,8 +172,8 @@ fun AlbumDetailScreen(
                                 info?.year.orEmpty(),
                                 strings.tracksUnit.format(tracks.size)
                             ).filter { it.isNotBlank() && it != "0" }.joinToString(" · ")
-                            val quality = bestTrackQuality(tracks)
-                            if (meta.isNotBlank() || quality != null) {
+                            val qualities = bestTrackQualities(tracks)
+                            if (meta.isNotBlank() || qualities.isNotEmpty()) {
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (meta.isNotBlank()) {
@@ -183,9 +183,9 @@ fun AlbumDetailScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    if (quality != null) {
+                                    if (qualities.isNotEmpty()) {
                                         Spacer(Modifier.width(6.dp))
-                                        QualityBadge(quality)
+                                        QualityBadges(qualities)
                                     }
                                 }
                             }

@@ -143,7 +143,8 @@ fun formatType(type: String): String = when (type.substringBefore("@").lowercase
 
 /** 音质档位，priority 越大代表规格越高，用于专辑内取最佳音质。 */
 enum class QualityTier(val priority: Int) {
-    DSD(5),
+    DSD(6),
+    MQA(5),
     HI_RES(4),
     LOSSLESS(3),
     HIGH(2),
@@ -204,20 +205,56 @@ fun trackQuality(track: Track?): TrackQuality? {
     return null
 }
 
-/** 一组曲目中的最佳音质，用于专辑详情页展示。 */
-fun bestTrackQuality(tracks: List<Track>): TrackQuality? =
-    tracks.mapNotNull { trackQuality(it) }.maxByOrNull { it.tier.priority }
+/**
+ * MQA 通常以 FLAC 封装，LMS 不提供独立的格式字段；
+ * 这里从格式类型、文件路径、标题与专辑名中的 MQA 标记识别。
+ */
+private fun isMqa(track: Track): Boolean =
+    listOf(track.type, track.url, track.title, track.album)
+        .any { it.contains("mqa", ignoreCase = true) }
+
+/** 单曲可同时具备多个标签，例如 MQA + Hi-Res。 */
+fun trackQualities(track: Track?): List<TrackQuality> {
+    if (track == null) return emptyList()
+    val result = mutableListOf<TrackQuality>()
+    if (isMqa(track)) result += TrackQuality("MQA", QualityTier.MQA)
+    trackQuality(track)?.let { base ->
+        if (result.none { it.label == base.label }) result += base
+    }
+    return result
+}
+
+/** 一组曲目中的最佳音质标签，用于专辑详情页展示。 */
+fun bestTrackQualities(tracks: List<Track>): List<TrackQuality> {
+    val result = mutableListOf<TrackQuality>()
+    if (tracks.any { isMqa(it) }) result += TrackQuality("MQA", QualityTier.MQA)
+    tracks.mapNotNull { trackQuality(it) }
+        .maxByOrNull { it.tier.priority }
+        ?.let { best -> if (result.none { it.label == best.label }) result += best }
+    return result
+}
 
 @Composable
-fun QualityBadge(track: Track?, modifier: Modifier = Modifier) {
-    val quality = trackQuality(track) ?: return
-    QualityBadge(quality = quality, modifier = modifier)
+fun QualityBadges(track: Track?, modifier: Modifier = Modifier) {
+    QualityBadges(qualities = trackQualities(track), modifier = modifier)
+}
+
+@Composable
+fun QualityBadges(qualities: List<TrackQuality>, modifier: Modifier = Modifier) {
+    if (qualities.isEmpty()) return
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        qualities.forEach { QualityBadge(quality = it) }
+    }
 }
 
 @Composable
 fun QualityBadge(quality: TrackQuality, modifier: Modifier = Modifier) {
     val color = when (quality.tier) {
         QualityTier.DSD -> Color(0xFFC08A20)
+        QualityTier.MQA -> Color(0xFFA06BFF)
         QualityTier.HI_RES -> Color(0xFFC08A20)
         QualityTier.LOSSLESS -> Color(0xFF31A79B)
         QualityTier.HIGH -> Color(0xFF4C8DF6)
@@ -481,10 +518,10 @@ fun TrackRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val quality = trackQuality(track)
-                if (quality != null) {
+                val qualities = trackQualities(track)
+                if (qualities.isNotEmpty()) {
                     Spacer(Modifier.width(6.dp))
-                    QualityBadge(quality)
+                    QualityBadges(qualities)
                 }
             }
             val subtitle = listOf(

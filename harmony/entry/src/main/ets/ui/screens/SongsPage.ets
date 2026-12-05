@@ -3,7 +3,7 @@ import { AppContext } from '../../app/AppContext';
 import { Track, coverUrl, friendlyErrorMessage } from '../../data/model/Models';
 import { DaphileRepository } from '../../data/repo/DaphileRepository';
 import { AppColors, formatTime } from '../theme/Theme';
-import { EmptyState, QualityBadge, TrackQuality, trackQuality } from '../components/Common';
+import { EmptyState, QualityBadges, trackQualities } from '../components/Common';
 import { TrackDisplay } from '../../data/model/TrackDisplay';
 import { UiIcon, UiIconKind } from '../components/UiIcon';
 import { TransportIcon, TransportKind } from '../components/TransportIcon';
@@ -148,8 +148,8 @@ export struct SongsPage {
             .fontColor(this.isCurrent(track) ? AppColors.PRIMARY : AppColors.TEXT)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (trackQuality(track) !== null) {
-            QualityBadge({ quality: trackQuality(track) as TrackQuality })
+          if (trackQualities(track).length > 0) {
+            QualityBadges({ qualities: trackQualities(track) })
           }
         }
         Text(this.subtitle(track))

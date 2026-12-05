@@ -10,7 +10,7 @@ import { DaphileRepository } from '../../data/repo/DaphileRepository';
 import { AppColors, formatTime, withAlpha } from '../theme/Theme';
 import { ThemeRuntime } from '../theme/ThemeRuntime';
 import { ThemeBackdropView, ThemeSceneView } from '../art/ThemeViews';
-import { EmptyState, QualityBadge, TrackQuality, TrackRow, trackQuality } from '../components/Common';
+import { EmptyState, QualityBadges, TrackQuality, TrackRow, trackQualities } from '../components/Common';
 import { TransportIcon, TransportKind } from '../components/TransportIcon';
 import { UiIcon, UiIconKind } from '../components/UiIcon';
 import { HaloRing } from '../components/HaloRing';
@@ -246,8 +246,8 @@ export struct NowPlayingPage {
       .filter((value: string) => value.length > 0).join(' · ');
   }
 
-  private liveQuality(): TrackQuality | null {
-    return trackQuality(this.liveTrack());
+  private liveQualities(): TrackQuality[] {
+    return trackQualities(this.liveTrack());
   }
 
   private liveCover(): string {
@@ -1201,8 +1201,8 @@ export struct NowPlayingPage {
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .layoutWeight(1)
-          if (this.liveQuality() !== null) {
-            QualityBadge({ quality: this.liveQuality() as TrackQuality })
+          if (this.liveQualities().length > 0) {
+            QualityBadges({ qualities: this.liveQualities() })
           }
         }
         .width('100%')

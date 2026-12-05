@@ -65,6 +65,72 @@ export function trackQuality(track: Track | null): TrackQuality | null {
   return null;
 }
 
+/** MQA 通常以 FLAC 封装，LMS 无独立格式字段；从类型、路径、标题与专辑名识别。 */
+function isMqa(track: Track): boolean {
+  const markers: string[] = [track.type, track.url, track.title, track.album];
+  return markers.some((value: string) => value.toLowerCase().includes('mqa'));
+}
+
+/** 单曲可同时具备多个标签，例如 MQA + Hi-Res。 */
+export function trackQualities(track: Track | null): TrackQuality[] {
+  if (track === null) {
+    return [];
+  }
+  const result: TrackQuality[] = [];
+  if (isMqa(track)) {
+    result.push({ label: 'MQA', color: '#A06BFF' });
+  }
+  const base = trackQuality(track);
+  if (base !== null) {
+    result.push(base);
+  }
+  return result;
+}
+
+function qualityPriority(quality: TrackQuality): number {
+  if (quality.label.startsWith('DSD')) {
+    return 5;
+  }
+  if (quality.label === 'Hi-Res') {
+    return 4;
+  }
+  if (quality.label === 'SQ') {
+    return 3;
+  }
+  if (quality.label === 'HQ') {
+    return 2;
+  }
+  return 1;
+}
+
+/** 一组曲目中的最佳音质标签（含 MQA），用于专辑详情页。 */
+export function bestTrackQualities(tracks: Track[]): TrackQuality[] {
+  const result: TrackQuality[] = [];
+  let best: TrackQuality | null = null;
+  let bestPriority = -1;
+  let hasMqa = false;
+  for (const track of tracks) {
+    if (isMqa(track)) {
+      hasMqa = true;
+    }
+    const quality = trackQuality(track);
+    if (quality !== null) {
+      const priority = qualityPriority(quality);
+      if (priority > bestPriority) {
+        best = quality;
+        bestPriority = priority;
+      }
+    }
+  }
+  if (hasMqa) {
+    result.push({ label: 'MQA', color: '#A06BFF' });
+  }
+  if (best !== null) {
+    result.push(best);
+  }
+  return result;
+}
+
 function noop(): void {
 }
 
@@ -117,6 +183,19 @@ export struct QualityBadge {
 }
 
 @ComponentV2
+export struct QualityBadges {
+  @Require @Param qualities: TrackQuality[];
+
+  build() {
+    Row({ space: 3 }) {
+      ForEach(this.qualities, (quality: TrackQuality) => {
+        QualityBadge({ quality: quality })
+      }, (quality: TrackQuality) => quality.label)
+    }
+  }
+}
+
+@ComponentV2
 export struct TrackRow {
   @Require @Param track: Track;
   @Param coverUrl: string = '';
@@ -154,8 +233,8 @@ export struct TrackRow {
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .layoutWeight(1)
-          if (trackQuality(this.track) !== null) {
-            QualityBadge({ quality: trackQuality(this.track) as TrackQuality })
+          if (trackQualities(this.track).length > 0) {
+            QualityBadges({ qualities: trackQualities(this.track) })
           }
         }
         .width('100%')

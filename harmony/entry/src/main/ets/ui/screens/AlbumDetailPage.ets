@@ -3,7 +3,9 @@ import { AppContext } from '../../app/AppContext';
 import { Album, Track, coverUrl, friendlyErrorMessage } from '../../data/model/Models';
 import { DaphileRepository } from '../../data/repo/DaphileRepository';
 import { AppColors, formatTime, withAlpha } from '../theme/Theme';
-import { EmptyState, QualityBadge, TrackQuality, trackQuality } from '../components/Common';
+import {
+  EmptyState, QualityBadges, TrackQuality, bestTrackQualities, trackQualities
+} from '../components/Common';
 import { TrackDisplay } from '../../data/model/TrackDisplay';
 import { UiIcon, UiIconKind } from '../components/UiIcon';
 import { TransportIcon, TransportKind } from '../components/TransportIcon';
@@ -56,8 +58,8 @@ export struct AlbumDetailPage {
     return server === null ? '' : coverUrl(server, this.album.artworkId, '');
   }
 
-  private quality(): TrackQuality | null {
-    return this.tracks.length > 0 ? trackQuality(this.tracks[0]) : null;
+  private qualities(): TrackQuality[] {
+    return bestTrackQualities(this.tracks);
   }
 
   private isCurrent(track: Track): boolean {
@@ -153,8 +155,8 @@ export struct AlbumDetailPage {
         Text(this.metaLine())
           .fontSize(11)
           .fontColor(AppColors.TEXT_SECONDARY)
-        if (this.quality() !== null) {
-          QualityBadge({ quality: this.quality() as TrackQuality })
+        if (this.qualities().length > 0) {
+          QualityBadges({ qualities: this.qualities() })
         }
       }
       .margin({ top: 6 })
@@ -218,8 +220,8 @@ export struct AlbumDetailPage {
             .fontColor(this.isCurrent(track) ? AppColors.PRIMARY : AppColors.TEXT)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (trackQuality(track) !== null) {
-            QualityBadge({ quality: trackQuality(track) as TrackQuality })
+          if (trackQualities(track).length > 0) {
+            QualityBadges({ qualities: trackQualities(track) })
           }
         }
         Text([TrackDisplay.artist(track), TrackDisplay.album(track)]
