@@ -1,4 +1,4 @@
-import { promptAction } from '@kit.ArkUI';
+import { appToast } from '../components/AppToast';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { AppContext } from '../../app/AppContext';
 import {
@@ -12,7 +12,7 @@ import { UiIcon, UiIconKind } from '../components/UiIcon';
 import { stringsFor, UiStrings } from '../i18n/I18n';
 
 function toast(message: string): void {
-  promptAction.showToast({ message: message, duration: 2200 });
+  appToast(message);
 }
 
 const SOURCE_CYCLE: LyricsSource[] = [

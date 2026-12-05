@@ -83,7 +83,7 @@ fun RadioScreen(navController: NavController, modifier: Modifier = Modifier) {
             try {
                 block()
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }

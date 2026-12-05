@@ -84,9 +84,9 @@ fun MyPlaylistsScreen(navController: NavController, modifier: Modifier = Modifie
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -300,9 +300,9 @@ fun CustomPlaylistScreen(
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -484,9 +484,9 @@ fun DailyRecommendationScreen(navController: NavController, modifier: Modifier =
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }

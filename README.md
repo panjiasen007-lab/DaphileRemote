@@ -13,18 +13,18 @@ An Android and HarmonyOS NEXT remote for Daphile / Lyrion Music Server (LMS 9.x)
 
 - 应用显示名：达菲遥控
 - 包名：`com.daphile.remote`
-- 当前版本：1.9.3（versionCode 15）
+- 当前版本：1.9.4（versionCode 16）
 - 最低系统：Android 8.0（API 26），目标 API 35
 
 #### HarmonyOS NEXT 版本
 
-原生鸿蒙版本位于 [`harmony/`](harmony/)，功能对齐 1.9.2：
+原生鸿蒙版本位于 [`harmony/`](harmony/)，功能对齐 1.9.4：
 
-- 包名：`com.daphile.remote`；版本：1.9.2（versionCode 14）；最低 HarmonyOS NEXT 5.0（API 12）
-- 下载：在 [Releases](https://github.com/panjiasen007-lab/DaphileRemote/releases) 获取 `DaphileRemote-1.9.2-harmony.hap`
+- 包名：`com.daphile.remote`；版本：1.9.4（versionCode 16）；最低 HarmonyOS NEXT 5.0（API 12）
+- 下载：在 [Releases](https://github.com/panjiasen007-lab/DaphileRemote/releases) 获取 `DaphileRemote-1.9.4-harmony.hap`
 - 安装（开发者模式或模拟器）：
   ```powershell
-  hdc install -r DaphileRemote-1.9.2-harmony.hap
+  hdc install -r DaphileRemote-1.9.4-harmony.hap
   ```
 - 自适应布局：手机底部导航；折叠屏图标侧栏；平板/PC 侧边导航与内容限宽。启动时自动识别设备，设置 → 外观 → 界面布局可手动切换（自动 / 手机 / 折叠屏 / 平板 / 电脑）
 - 鸿蒙特有：局域网服务器端口扫描发现、分层应用图标、宽屏歌词居中与同步歌词优先、播放页/队列/歌词页/专辑网格的平板与 PC 适配
@@ -182,6 +182,7 @@ app/src/main/java/com/daphile/remote/
 
 ### 版本
 
+- 1.9.4：修复小米澎湃 OS 灵动岛 / 媒体通知返回应用时闪退（启动意图改为启动器语义，`MainActivity` 单任务并安全接收新意图，通知开启时保持媒体会话活跃并隔离更新异常）；操作提示改为新提示立即替换旧提示并在约 1.6 秒后消失；系统返回键 / 侧滑手势按页面栈逐级回退，仅首页退出应用。鸿蒙端同步优化提示与返回栈行为。
 - 1.9.3：修复音乐库列表（专辑 / 歌曲 / 艺术家 / 流派 / 年份）翻页卡在首屏 100/200 条的问题。根因是自动翻页的 `LaunchedEffect` 把 `loading` 作为 key，`loadMore()` 置位 `loading` 时会重启并取消在途协程，导致后续分页结果被丢弃；现移除该 key、在独立协程作用域发起翻页，并透传协程取消异常。
 - 1.9.2 鸿蒙版：原生鸿蒙 ArkTS/ArkUI 重写，功能对齐 Android 1.9.2；新增手机/折叠屏/平板/PC 自适应布局与自动识别、设置内手动切换布局、局域网端口扫描发现、分层应用图标、宽屏歌词居中与同步歌词优化；提供可直接安装的签名 HAP（Releases）。
 - 1.9.2：修复音乐库专辑/歌曲/歌单超过 100 条时无法继续加载（不再把 LMS 的本页 `count` 当作总数，改为按实际返回条数翻页，并防止重复项与重复 key）；新增「曲名按文件名显示」与「自动修复乱码」两个设置（设置 → 外观）；示例地址更新为 `192.168.124.88` / LMS `:9000`。
@@ -215,18 +216,18 @@ An Android remote for a Daphile host on your local network: playback control, li
 
 - App label: 达菲遥控 (Daphile Remote)
 - Package: `com.daphile.remote`
-- Current version: 1.9.3 (versionCode 15)
+- Current version: 1.9.4 (versionCode 16)
 - Minimum: Android 8.0 (API 26), target API 35
 
 #### HarmonyOS NEXT version
 
-The native HarmonyOS port lives in [`harmony/`](harmony/) and is aligned with 1.9.2:
+The native HarmonyOS port lives in [`harmony/`](harmony/) and is aligned with 1.9.4:
 
-- Bundle: `com.daphile.remote`; version: 1.9.2 (versionCode 14); minimum HarmonyOS NEXT 5.0 (API 12)
-- Download `DaphileRemote-1.9.2-harmony.hap` from [Releases](https://github.com/panjiasen007-lab/DaphileRemote/releases)
+- Bundle: `com.daphile.remote`; version: 1.9.4 (versionCode 16); minimum HarmonyOS NEXT 5.0 (API 12)
+- Download `DaphileRemote-1.9.4-harmony.hap` from [Releases](https://github.com/panjiasen007-lab/DaphileRemote/releases)
 - Install (developer mode or emulator):
   ```powershell
-  hdc install -r DaphileRemote-1.9.2-harmony.hap
+  hdc install -r DaphileRemote-1.9.4-harmony.hap
   ```
 - Responsive layouts: bottom navigation on phones, icon rail on foldables, side navigation with constrained content on tablets/PCs. The device is detected at launch; Settings → Appearance → Layout lets you switch manually (Auto / Phone / Foldable / Tablet / PC)
 - HarmonyOS extras: LAN server discovery via port scanning, layered app icon, centred wide-screen lyrics with synced-lyrics preference, and tablet/PC tuning for Now Playing, queue, lyrics and album grids
@@ -384,6 +385,7 @@ app/src/main/java/com/daphile/remote/
 
 ### Versions
 
+- 1.9.4: Fixed crashes when returning to the app from the HyperOS media island / notification (launcher-style intent, single-task `MainActivity` with safe `onNewIntent`, keep the media session active while notifications are enabled and isolate update failures); operation toasts now replace any visible toast immediately and disappear after ~1.6 seconds; the system back key / edge-swipe gesture now pops one page level at a time and only exits from the home page. The HarmonyOS port receives the same toast and back-stack behaviour.
 - 1.9.3: Fixed library lists (albums / songs / artists / genres / years) getting stuck at the first 100/200 items. The auto-paging `LaunchedEffect` keyed on `loading`, so setting `loading` inside `loadMore()` restarted the effect and cancelled the in-flight coroutine, discarding the next page. The key is removed, paging now runs in an independent coroutine scope, and cancellation is rethrown instead of being reported as a network error.
 - 1.9.2 (HarmonyOS NEXT): Native ArkTS/ArkUI rewrite aligned with Android 1.9.2; responsive phone/foldable/tablet/PC layouts with auto-detection and manual override, LAN port-scan discovery, layered app icon, centred wide-screen lyrics and synced-lyrics improvements; a signed installable HAP is available in Releases.
 - 1.9.2: Fixed library lists (albums / songs / playlists) stopping at 100 items — LMS `count` is the page size, not the library total, so paging now advances by the number of items actually returned, with duplicate protection; added "Show title from filename" and "Auto-fix garbled text" switches under Settings → Appearance; example address updated to `192.168.124.88` / LMS `:9000`.

@@ -81,9 +81,9 @@ fun SongsScreen(navController: NavController, modifier: Modifier = Modifier) {
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }

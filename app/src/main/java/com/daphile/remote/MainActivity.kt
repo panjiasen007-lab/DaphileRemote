@@ -1,6 +1,7 @@
 package com.daphile.remote
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -29,6 +30,15 @@ class MainActivity : ComponentActivity() {
                 DaphileRemoteApp()
             }
         }
+    }
+
+    /**
+     * 灵动岛/焦点通知从系统进程返回应用时会复用当前任务。
+     * 这里安全地吸收新 Intent，避免不同 ROM 携带的附加字段影响启动。
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     private fun requestNotificationPermission() {

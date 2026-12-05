@@ -3,6 +3,7 @@ package com.daphile.remote.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -279,6 +280,12 @@ fun DaphileRemoteApp() {
                 composable(Routes.FOLDERS) { FolderBrowserScreen(navController) }
                 composable(Routes.LYRICS) { LyricsScreen(navController) }
                 composable(Routes.AUDIO_OUTPUT) { AudioOutputScreen(navController) }
+            }
+
+            // 系统返回键（实体按键/侧边手势）优先逐级回退页面栈，
+            // 仅当已处于根页面（无上一级）时才交回系统执行退出应用。
+            BackHandler(enabled = navController.previousBackStackEntry != null) {
+                navController.popBackStack()
             }
         }
     }

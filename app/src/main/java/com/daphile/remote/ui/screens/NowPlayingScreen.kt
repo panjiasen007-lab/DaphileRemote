@@ -191,9 +191,9 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -282,7 +282,7 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
                 onMatchCover = {
                     runCommand {
                         val matched = viewModel.matchCover(true)
-                        snackbar.showSnackbar(if (matched) t.matchedCover else t.noOnlineCover)
+                        snackbar.showQuick(if (matched) t.matchedCover else t.noOnlineCover)
                     }
                 },
                 onMenuClick = { showMenu = true },
@@ -380,7 +380,7 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
                         .filter { it.isNotBlank() }
                         .joinToString(" - ")
                     if (shareText.isBlank()) {
-                        scope.launch { snackbar.showSnackbar(t.nothingToShare) }
+                        scope.launch { snackbar.showQuick(t.nothingToShare) }
                     } else {
                         val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -391,11 +391,11 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
                                 android.content.Intent.createChooser(intent, t.shareTitle)
                             )
                         }
-                        scope.launch { snackbar.showSnackbar(t.shareOpened) }
+                        scope.launch { snackbar.showQuick(t.shareOpened) }
                     }
                 },
                 onSleep = {
-                    scope.launch { snackbar.showSnackbar(t.sleepStarted) }
+                    scope.launch { snackbar.showQuick(t.sleepStarted) }
                     showSleepDialog = true
                 },
                 onAudioInfo = { navController.navigate(Routes.AUDIO_OUTPUT) }

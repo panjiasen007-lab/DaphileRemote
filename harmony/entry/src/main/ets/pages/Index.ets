@@ -26,6 +26,7 @@ import { SettingsPage, ServersPage, ServerEditPage, ServerEditParam } from '../u
 import { LyricsPage } from '../ui/screens/LyricsPage';
 import { AppColors, withAlpha } from '../ui/theme/Theme';
 import { UiIcon, UiIconKind } from '../ui/components/UiIcon';
+import { appToastState } from '../ui/components/AppToast';
 import { stringsFor, UiStrings } from '../ui/i18n/I18n';
 
 @Entry
@@ -777,22 +778,46 @@ struct Index {
     .backgroundColor(AppColors.BACKGROUND)
   }
 
+  /**
+   * 系统返回由 Navigation 原生按后进先出处理：每次仅弹出栈顶一层；
+   * 页面栈为空（首页）时交给系统退出应用。不要再叠加页面级出栈逻辑，避免一次返回跳级。
+   */
   build() {
-    Navigation(this.pathStack) {
-      ForEach([`${this.repo.state.settings.theme}|${this.repo.state.settings.language}|${this.repo.state.settings.layoutMode}`],
-        (uiKey: string) => {
-          if (this.repo.state.servers.length === 0) {
-            this.SetupView()
-          } else if (this.layout === 'phone') {
-            this.PhoneFrame()
-          } else {
-            this.WideShell()
-          }
-        }, (uiKey: string) => uiKey)
+    Stack({ alignContent: Alignment.Bottom }) {
+      Navigation(this.pathStack) {
+        ForEach([`${this.repo.state.settings.theme}|${this.repo.state.settings.language}|${this.repo.state.settings.layoutMode}`],
+          (uiKey: string) => {
+            if (this.repo.state.servers.length === 0) {
+              this.SetupView()
+            } else if (this.layout === 'phone') {
+              this.PhoneFrame()
+            } else {
+              this.WideShell()
+            }
+          }, (uiKey: string) => uiKey)
+      }
+      .hideTitleBar(true)
+      .mode(NavigationMode.Stack)
+      .navDestination(this.PageMap)
+      .width('100%')
+      .height('100%')
+      .backgroundColor(AppColors.BACKGROUND)
+
+      if (appToastState.visible) {
+        Text(appToastState.message)
+          .fontSize(13)
+          .fontColor(AppColors.TEXT)
+          .maxLines(3)
+          .textAlign(TextAlign.Center)
+          .padding({ left: 18, right: 18, top: 10, bottom: 10 })
+          .backgroundColor(withAlpha(AppColors.SURFACE_HIGH, 'F2'))
+          .borderRadius(18)
+          .border({ width: 0.5, color: AppColors.OUTLINE })
+          .constraintSize({ maxWidth: 360 })
+          .margin({ bottom: 90 })
+          .hitTestBehavior(HitTestMode.None)
+      }
     }
-    .hideTitleBar(true)
-    .mode(NavigationMode.Stack)
-    .navDestination(this.PageMap)
     .width('100%')
     .height('100%')
     .backgroundColor(AppColors.BACKGROUND)

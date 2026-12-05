@@ -77,9 +77,9 @@ fun PlayersScreen(navController: NavController, modifier: Modifier = Modifier) {
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -116,7 +116,7 @@ fun PlayersScreen(navController: NavController, modifier: Modifier = Modifier) {
                             currentTrack = if (isCurrent) nowPlaying?.track?.title.orEmpty() else "",
                             onSelect = {
                                 viewModel.selectPlayer(player.id)
-                                scope.launch { snackbar.showSnackbar(t.switchedTo.format(player.name)) }
+                                scope.launch { snackbar.showQuick(t.switchedTo.format(player.name)) }
                             },
                             onPowerToggle = {
                                 runCommand { viewModel.setPower(player.id, !player.power) }

@@ -1,4 +1,4 @@
-import { promptAction } from '@kit.ArkUI';
+import { appToast } from '../components/AppToast';
 import { AppContext } from '../../app/AppContext';
 import { Album, Track, coverUrl, friendlyErrorMessage } from '../../data/model/Models';
 import { DaphileRepository } from '../../data/repo/DaphileRepository';
@@ -10,7 +10,7 @@ import { TransportIcon, TransportKind } from '../components/TransportIcon';
 import { stringsFor, UiStrings } from '../i18n/I18n';
 
 function toast(message: string): void {
-  promptAction.showToast({ message: message, duration: 2200 });
+  appToast(message);
 }
 
 @ComponentV2

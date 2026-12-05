@@ -1,4 +1,4 @@
-import { promptAction } from '@kit.ArkUI';
+import { appToast } from '../components/AppToast';
 import { AppContext } from '../../app/AppContext';
 import { BrowserItem, PluginEntry, friendlyErrorMessage } from '../../data/model/Models';
 import { DaphileRepository } from '../../data/repo/DaphileRepository';
@@ -9,7 +9,7 @@ import { PluginBrowserParam } from './BrowsePages';
 import { stringsFor, UiStrings } from '../i18n/I18n';
 
 function toast(message: string): void {
-  promptAction.showToast({ message: message, duration: 2200 });
+  appToast(message);
 }
 
 @ComponentV2

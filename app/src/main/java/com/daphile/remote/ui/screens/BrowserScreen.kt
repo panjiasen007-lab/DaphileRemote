@@ -70,7 +70,7 @@ fun BrowserScreen(
             try {
                 block()
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }

@@ -217,7 +217,7 @@ fun SystemInfoScreen(navController: NavController, modifier: Modifier = Modifier
                 Button(
                     onClick = {
                         clipboard.setText(AnnotatedString(copyText))
-                        scope.launch { snackbar.showSnackbar(t.copiedToClipboard) }
+                        scope.launch { snackbar.showQuick(t.copiedToClipboard) }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {

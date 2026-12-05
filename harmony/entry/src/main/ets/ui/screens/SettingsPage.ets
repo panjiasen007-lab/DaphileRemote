@@ -1,4 +1,5 @@
 import { promptAction } from '@kit.ArkUI';
+import { appToast } from '../components/AppToast';
 import { util } from '@kit.ArkTS';
 import { bundleManager, common } from '@kit.AbilityKit';
 import { AppContext } from '../../app/AppContext';
@@ -13,7 +14,7 @@ import { UiIcon, UiIconKind } from '../components/UiIcon';
 import { stringsFor, UiStrings } from '../i18n/I18n';
 
 function toast(message: string): void {
-  promptAction.showToast({ message: message, duration: 2200 });
+  appToast(message);
 }
 
 function connectionText(state: ConnectionState): string {

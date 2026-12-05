@@ -1,4 +1,5 @@
 import { promptAction } from '@kit.ArkUI';
+import { appToast } from '../components/AppToast';
 import { AppContext } from '../../app/AppContext';
 import {
   ConnectionState, HostPowerAction, Lyrics, LyricsSource, NowPlaying, Player, SleepAction, Track,
@@ -16,7 +17,7 @@ import { HaloRing } from '../components/HaloRing';
 import { stringsFor, UiStrings } from '../i18n/I18n';
 
 function toast(message: string): void {
-  promptAction.showToast({ message: message, duration: 2000 });
+  appToast(message);
 }
 
 function formatRateText(rate: string): string {

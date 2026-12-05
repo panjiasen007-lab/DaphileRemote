@@ -93,7 +93,9 @@ class MediaSessionController(
             ) { nowPlaying, server, settings ->
                 Triple(nowPlaying, server, settings)
             }.collect { (nowPlaying, server, settings) ->
-                update(nowPlaying, server, settings)
+                // HyperOS 灵动岛/焦点通知等系统组件可能在切回前台时读取通知与会话，
+                // 单次通知或会话异常不应终止整个收集协程并导致应用闪退。
+                runCatching { update(nowPlaying, server, settings) }
             }
         }
     }
@@ -111,7 +113,9 @@ class MediaSessionController(
             return
         }
 
-        session.isActive = settings.lockScreenControls
+        // 媒体通知/灵动岛依赖活跃的媒体会话；锁屏控制只影响通知可见性，
+        // 不能因为关闭锁屏卡片而让会话失效，否则部分系统的灵动岛在返回应用时会异常。
+        session.isActive = settings.notificationsEnabled || settings.lockScreenControls
         val artworkUrl = server?.coverUrl(track.coverId, nowPlaying.playerId)
         if (artworkUrl != lastArtworkUrl) {
             lastArtwork = loadArtwork(artworkUrl)
@@ -295,8 +299,16 @@ class MediaSessionController(
     }
 
     private fun openAppIntent(): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        // 使用系统启动器语义的 Intent，兼容 HyperOS 灵动岛/焦点通知等
+        // 从系统进程拉起应用；避免 CLEAR_TOP 在部分 ROM 上重建任务导致闪退。
+        val intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_LAUNCHER)
+            .setClassName(context, MainActivity::class.java.name)
+            .addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            )
         return PendingIntent.getActivity(
             context,
             10,

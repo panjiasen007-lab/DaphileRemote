@@ -158,7 +158,7 @@ fun AudioOutputScreen(navController: NavController, modifier: Modifier = Modifie
                             action = if (path.isNotBlank()) {
                                 {
                                     clipboard.setText(AnnotatedString(path))
-                                    scope.launch { snackbar.showSnackbar(t.pathCopied) }
+                                    scope.launch { snackbar.showQuick(t.pathCopied) }
                                 }
                             } else null
                         )

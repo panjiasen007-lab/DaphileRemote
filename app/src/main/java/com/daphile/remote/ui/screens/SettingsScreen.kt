@@ -108,9 +108,9 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -197,7 +197,7 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                                     )
                                 } catch (error: Throwable) {
                                     scope.launch {
-                                        snackbar.showSnackbar(friendlyErrorMessage(error))
+                                        snackbar.showQuick(friendlyErrorMessage(error))
                                     }
                                 }
                             }
@@ -218,7 +218,7 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                                     )
                                 } catch (error: Throwable) {
                                     scope.launch {
-                                        snackbar.showSnackbar(friendlyErrorMessage(error))
+                                        snackbar.showQuick(friendlyErrorMessage(error))
                                     }
                                 }
                             }
@@ -331,7 +331,7 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                             context.imageLoader.diskCache?.clear()
                             File(context.cacheDir, "widget_cover.png").delete()
                         }
-                        snackbar.showSnackbar(t.cacheCleared)
+                        snackbar.showQuick(t.cacheCleared)
                     }
                 }
             )
@@ -381,12 +381,12 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                         scope.launch {
                             try {
                                 viewModel.wakeHost()
-                                snackbar.showSnackbar(t.wolOnline)
+                                snackbar.showQuick(t.wolOnline)
                             } catch (error: Throwable) {
                                 if (wakeState == WakeState.Failed) {
-                                    snackbar.showSnackbar(t.wolTimeout)
+                                    snackbar.showQuick(t.wolTimeout)
                                 } else {
-                                    snackbar.showSnackbar(friendlyErrorMessage(error))
+                                    snackbar.showQuick(friendlyErrorMessage(error))
                                 }
                             }
                         }
@@ -566,7 +566,7 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                     scope.launch {
                         runCatching { viewModel.clearLyricsLibrary() }
                         lyricsCount = viewModel.lyricsLibraryCount()
-                        snackbar.showSnackbar(t.lyricsCleared)
+                        snackbar.showQuick(t.lyricsCleared)
                     }
                 }) { Text(t.clear) }
             },

@@ -98,7 +98,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
 
     LaunchedEffect(notice) {
         notice?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showQuick(it)
             viewModel.clearNotice()
         }
     }
@@ -109,7 +109,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
         if (uri == null) return@rememberLauncherForActivityResult
         val text = viewModel.lrcText()
         if (text.isNullOrBlank()) {
-            scope.launch { snackbar.showSnackbar(t.nothingToExport) }
+            scope.launch { snackbar.showQuick(t.nothingToExport) }
             return@rememberLauncherForActivityResult
         }
         scope.launch {
@@ -118,7 +118,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                     out.write(text.toByteArray(Charsets.UTF_8))
                 } != null
             }.getOrDefault(false)
-            snackbar.showSnackbar(if (ok) t.lyricsExported else t.exportFailed)
+            snackbar.showQuick(if (ok) t.lyricsExported else t.exportFailed)
         }
     }
 
@@ -180,7 +180,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                         onClick = {
                             val text = viewModel.lrcText()
                             if (text.isNullOrBlank()) {
-                                scope.launch { snackbar.showSnackbar(t.nothingToCopy) }
+                                scope.launch { snackbar.showQuick(t.nothingToCopy) }
                             } else {
                                 val clipboard = context.getSystemService(
                                     android.content.ClipboardManager::class.java
@@ -188,7 +188,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                                 clipboard?.setPrimaryClip(
                                     android.content.ClipData.newPlainText("lyrics", text)
                                 )
-                                scope.launch { snackbar.showSnackbar(t.lyricsCopied) }
+                                scope.launch { snackbar.showQuick(t.lyricsCopied) }
                             }
                         }
                     ) {
@@ -197,7 +197,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                     IconButton(
                         onClick = {
                             if (viewModel.lrcText().isNullOrBlank()) {
-                                scope.launch { snackbar.showSnackbar(t.nothingToExport) }
+                                scope.launch { snackbar.showQuick(t.nothingToExport) }
                             } else {
                                 exportLauncher.launch(viewModel.currentFileName())
                             }
@@ -295,7 +295,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                                 sourceMenu = false
                                 viewModel.selectSource(option)
                                 scope.launch {
-                                    snackbar.showSnackbar(
+                                    snackbar.showQuick(
                                         "${t.lyricsSourceLabel}：${lyricsSourceName(option, t)}"
                                     )
                                 }
@@ -329,7 +329,7 @@ fun LyricsScreen(navController: NavController, modifier: Modifier = Modifier) {
                                 try {
                                     viewModel.seekTo(lyricsData.lines[lineIndex].timeMs)
                                 } catch (error: Throwable) {
-                                    snackbar.showSnackbar(friendlyErrorMessage(error))
+                                    snackbar.showQuick(friendlyErrorMessage(error))
                                 }
                             }
                         }

@@ -86,9 +86,9 @@ fun AlbumDetailScreen(
         scope.launch {
             try {
                 block()
-                if (successMessage != null) snackbar.showSnackbar(successMessage)
+                if (successMessage != null) snackbar.showQuick(successMessage)
             } catch (error: Throwable) {
-                snackbar.showSnackbar(friendlyErrorMessage(error))
+                snackbar.showQuick(friendlyErrorMessage(error))
             }
         }
     }
@@ -212,9 +212,9 @@ fun AlbumDetailScreen(
                                     val resolved = viewModel.resolveAlbumCover(info.artist, info.title)
                                     if (resolved != null) {
                                         onlineCover = resolved
-                                        snackbar.showSnackbar(t.matchedCoverToast)
+                                        snackbar.showQuick(t.matchedCoverToast)
                                     } else {
-                                        snackbar.showSnackbar(t.noOnlineCoverToast)
+                                        snackbar.showQuick(t.noOnlineCoverToast)
                                     }
                                 }
                             }) {
