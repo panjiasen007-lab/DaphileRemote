@@ -26,6 +26,7 @@ class NowPlayingViewModel(application: Application) : AndroidViewModel(applicati
     val connection = repository.connection
     val sleepRemaining = repository.sleepRemaining
     val serverInfo = repository.serverInfo
+    val wakeState = repository.wakeState
 
     private var volumeJob: Job? = null
     private var pendingVolume: Int? = null
@@ -123,6 +124,8 @@ class NowPlayingViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     suspend fun hostPower(action: HostPowerAction) = repository.hostPower(action)
+
+    suspend fun wakeHost() = repository.wakeHost()
 
     suspend fun playQueueIndex(index: Int) = repository.playQueueIndex(index)
     suspend fun removeQueueItem(index: Int) = repository.removeQueueItem(index)

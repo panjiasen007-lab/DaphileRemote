@@ -13,7 +13,7 @@ An Android and HarmonyOS NEXT remote for Daphile / Lyrion Music Server (LMS 9.x)
 
 - 应用显示名：达菲遥控
 - 包名：`com.daphile.remote`
-- 当前版本：1.9.4（versionCode 17）
+- 当前版本：1.9.5（versionCode 18）
 - 最低系统：Android 8.0（API 26），目标 API 35
 
 #### HarmonyOS NEXT 版本
@@ -182,6 +182,7 @@ app/src/main/java/com/daphile/remote/
 
 ### 版本
 
+- 1.9.5：正在播放页的电源中心面板新增「网络唤醒」按钮（位于「挂起」右侧），点击即向已配置 MAC 的主机发送唤醒包并等待上线、自动重连；唤醒中显示进度，未配置 MAC 时按钮禁用并给出提示。
 - 1.9.4：修复小米澎湃 OS 灵动岛 / 媒体通知返回应用时闪退（启动意图改为启动器语义，`MainActivity` 单任务并安全接收新意图，通知开启时保持媒体会话活跃并隔离更新异常）；操作提示改为新提示立即替换旧提示并在约 1.6 秒后消失；系统返回键 / 侧滑手势按页面栈逐级回退，仅首页退出应用；音质标签支持同一曲目显示多个，并新增 MQA 识别（格式、文件路径、标题或专辑名含 MQA 时显示紫色 MQA 标签）。鸿蒙端同步优化提示、返回栈与音质标签。
 - 1.9.3：修复音乐库列表（专辑 / 歌曲 / 艺术家 / 流派 / 年份）翻页卡在首屏 100/200 条的问题。根因是自动翻页的 `LaunchedEffect` 把 `loading` 作为 key，`loadMore()` 置位 `loading` 时会重启并取消在途协程，导致后续分页结果被丢弃；现移除该 key、在独立协程作用域发起翻页，并透传协程取消异常。
 - 1.9.2 鸿蒙版：原生鸿蒙 ArkTS/ArkUI 重写，功能对齐 Android 1.9.2；新增手机/折叠屏/平板/PC 自适应布局与自动识别、设置内手动切换布局、局域网端口扫描发现、分层应用图标、宽屏歌词居中与同步歌词优化；提供可直接安装的签名 HAP（Releases）。
@@ -216,7 +217,7 @@ An Android remote for a Daphile host on your local network: playback control, li
 
 - App label: 达菲遥控 (Daphile Remote)
 - Package: `com.daphile.remote`
-- Current version: 1.9.4 (versionCode 17)
+- Current version: 1.9.5 (versionCode 18)
 - Minimum: Android 8.0 (API 26), target API 35
 
 #### HarmonyOS NEXT version
@@ -385,6 +386,7 @@ app/src/main/java/com/daphile/remote/
 
 ### Versions
 
+- 1.9.5: The power center sheet on Now Playing gains a "Wake-on-LAN" button next to "Suspend". Tapping it immediately sends a magic packet to the host whose MAC is configured, waits for it to come online, and reconnects automatically. A progress indicator is shown while waking; the button is disabled with a hint when no MAC is configured.
 - 1.9.4: Fixed crashes when returning to the app from the HyperOS media island / notification (launcher-style intent, single-task `MainActivity` with safe `onNewIntent`, keep the media session active while notifications are enabled and isolate update failures); operation toasts now replace any visible toast immediately and disappear after ~1.6 seconds; the system back key / edge-swipe gesture now pops one page level at a time and only exits from the home page; quality badges now support multiple labels per track, with MQA detected from the format, file path, title or album name. The HarmonyOS port receives the same toast, back-stack and quality-badge behaviour.
 - 1.9.3: Fixed library lists (albums / songs / artists / genres / years) getting stuck at the first 100/200 items. The auto-paging `LaunchedEffect` keyed on `loading`, so setting `loading` inside `loadMore()` restarted the effect and cancelled the in-flight coroutine, discarding the next page. The key is removed, paging now runs in an independent coroutine scope, and cancellation is rethrown instead of being reported as a network error.
 - 1.9.2 (HarmonyOS NEXT): Native ArkTS/ArkUI rewrite aligned with Android 1.9.2; responsive phone/foldable/tablet/PC layouts with auto-detection and manual override, LAN port-scan discovery, layered app icon, centred wide-screen lyrics and synced-lyrics improvements; a signed installable HAP is available in Releases.

@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.daphile.remote.data.model.HostPowerAction
+import com.daphile.remote.data.model.WakeState
 import com.daphile.remote.ui.i18n.UiStrings
 import com.daphile.remote.ui.i18n.strings
 
@@ -36,9 +39,12 @@ fun PowerCenterDialog(
     playerName: String,
     playerPowerOn: Boolean,
     hostAddress: String,
+    wakeState: WakeState,
+    wolAvailable: Boolean,
     onDismiss: () -> Unit,
     onTogglePlayerPower: () -> Unit,
-    onSelectHostAction: (HostPowerAction) -> Unit
+    onSelectHostAction: (HostPowerAction) -> Unit,
+    onWakeHost: () -> Unit
 ) {
     val t = strings
     AlertDialog(
@@ -106,12 +112,39 @@ fun PowerCenterDialog(
                         error = true,
                         modifier = Modifier.weight(1f)
                     ) { onSelectHostAction(HostPowerAction.Shutdown) }
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     HostActionButton(
                         label = t.suspend,
                         icon = Icons.Rounded.Settings,
                         modifier = Modifier.weight(1f)
                     ) { onSelectHostAction(HostPowerAction.Suspend) }
+                    val waking = wakeState == WakeState.Waking
+                    HostActionButton(
+                        label = if (waking) t.wolWaking else t.wol,
+                        icon = Icons.Rounded.Bolt,
+                        enabled = wolAvailable && !waking,
+                        progress = waking,
+                        modifier = Modifier.weight(1f),
+                        highlight = true,
+                        onClick = onWakeHost
+                    )
                 }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = when {
+                        !wolAvailable -> t.wolMacMissing
+                        wakeState == WakeState.Online -> t.wolOnline
+                        wakeState == WakeState.Failed -> t.wolTimeout
+                        else -> t.wolHint
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = t.hostActionNote,
@@ -132,24 +165,42 @@ private fun HostActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier,
     error: Boolean = false,
+    highlight: Boolean = false,
+    enabled: Boolean = true,
+    progress: Boolean = false,
     onClick: () -> Unit
 ) {
+    val tint = when {
+        error -> MaterialTheme.colorScheme.error
+        highlight -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier,
         shape = RoundedCornerShape(10.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (progress) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = tint
+            )
+        } else {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = tint
+            )
+        }
         Spacer(Modifier.width(4.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+            color = if (error || highlight) tint else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
         )
     }
 }

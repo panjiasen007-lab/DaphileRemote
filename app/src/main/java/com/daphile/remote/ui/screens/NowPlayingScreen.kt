@@ -117,6 +117,7 @@ import com.daphile.remote.data.model.ServerConfig
 import com.daphile.remote.data.model.SleepAction
 import com.daphile.remote.data.model.Track
 import com.daphile.remote.data.model.TrackDisplay
+import com.daphile.remote.data.model.WakeState
 import com.daphile.remote.data.model.friendlyErrorMessage
 import com.daphile.remote.ui.common.CoverArt
 import com.daphile.remote.ui.common.EmptyState
@@ -155,6 +156,7 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
     val lyricsLoading by viewModel.lyricsLoading.collectAsStateWithLifecycle()
     val favorite by viewModel.favorite.collectAsStateWithLifecycle()
+    val wakeState by viewModel.wakeState.collectAsStateWithLifecycle()
     val displaySettings by TrackDisplay.settings.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
@@ -560,6 +562,8 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
             playerName = currentPlayer?.name ?: t.playerLabel,
             playerPowerOn = nowPlaying?.power != false,
             hostAddress = server?.daphileBaseUrl.orEmpty(),
+            wakeState = wakeState,
+            wolAvailable = !server?.macAddress.isNullOrBlank(),
             onDismiss = { showPowerMenu = false },
             onTogglePlayerPower = {
                 showPowerMenu = false
@@ -570,6 +574,21 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
             onSelectHostAction = { action ->
                 showPowerMenu = false
                 pendingHostAction = action
+            },
+            onWakeHost = {
+                showPowerMenu = false
+                scope.launch {
+                    try {
+                        viewModel.wakeHost()
+                        snackbar.showQuick(t.wolOnline)
+                    } catch (error: Throwable) {
+                        if (viewModel.wakeState.value == WakeState.Failed) {
+                            snackbar.showQuick(t.wolTimeout)
+                        } else {
+                            snackbar.showQuick(friendlyErrorMessage(error))
+                        }
+                    }
+                }
             }
         )
     }
