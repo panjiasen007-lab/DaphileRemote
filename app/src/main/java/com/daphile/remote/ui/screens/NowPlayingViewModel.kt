@@ -27,6 +27,7 @@ class NowPlayingViewModel(application: Application) : AndroidViewModel(applicati
     val sleepRemaining = repository.sleepRemaining
     val serverInfo = repository.serverInfo
     val wakeState = repository.wakeState
+    val hostType = repository.hostType
 
     private var volumeJob: Job? = null
     private var pendingVolume: Int? = null

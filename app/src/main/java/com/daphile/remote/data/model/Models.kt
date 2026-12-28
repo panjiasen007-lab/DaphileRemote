@@ -12,7 +12,9 @@ data class ServerConfig(
     val password: String = "",
     val useHttps: Boolean = false,
     /** 网卡 MAC 地址，用于网络唤醒（WOL），格式为 AA:BB:CC:DD:EE:FF；为空表示未配置。 */
-    val macAddress: String = ""
+    val macAddress: String = "",
+    /** 主机类型键（见 [HostType]），auto 表示自动探测 Daphile / piCorePlayer。 */
+    val hostType: String = "auto"
 ) {
     val baseUrl: String
         get() = "${if (useHttps) "https" else "http"}://$host:$port"
@@ -250,10 +252,40 @@ enum class LyricsSource(val key: String, val label: String) {
     }
 }
 
-enum class HostPowerAction(val key: String, val title: String, val path: String) {
-    Restart("restart", "重启主机", "/cgi-bin/Settings?ACTION=restart"),
-    Shutdown("shutdown", "关闭主机", "/cgi-bin/Info?ACTION=shutdown"),
-    Suspend("suspend", "挂起主机", "/cgi-bin/Info?ACTION=pmsuspend")
+/** 主机电源管理协议类型。auto 时由客户端探测管理页自动判定。 */
+enum class HostType(val key: String) {
+    AUTO("auto"),
+    DAPHILE("daphile"),
+    PICOREPLAYER("picoreplayer");
+
+    companion object {
+        fun fromKey(key: String?): HostType = entries.firstOrNull { it.key == key } ?: AUTO
+    }
+}
+
+enum class HostPowerAction(val key: String, val title: String) {
+    Restart("restart", "重启主机"),
+    Shutdown("shutdown", "关闭主机"),
+    Suspend("suspend", "挂起主机");
+
+    /** piCorePlayer 不提供内核级挂起，仅支持重启与关机。 */
+    val supportedOnPicorePlayer: Boolean
+        get() = this != Suspend
+
+    /** 返回对应主机类型的管理接口路径；不支持时返回 null。 */
+    fun pathFor(hostType: HostType): String? = when (hostType) {
+        HostType.DAPHILE -> when (this) {
+            Restart -> "/cgi-bin/Settings?ACTION=restart"
+            Shutdown -> "/cgi-bin/Info?ACTION=shutdown"
+            Suspend -> "/cgi-bin/Info?ACTION=pmsuspend"
+        }
+        HostType.PICOREPLAYER -> when (this) {
+            Restart -> "/cgi-bin/main.cgi?ACTION=reboot"
+            Shutdown -> "/cgi-bin/main.cgi?ACTION=shutdown"
+            Suspend -> null
+        }
+        HostType.AUTO -> null
+    }
 }
 
 /** 网络唤醒的进度状态。 */
@@ -297,7 +329,7 @@ fun friendlyErrorMessage(error: Throwable): String = when (error) {
         LmsError.Timeout -> "连接超时，请重试"
         LmsError.Player -> "播放器不可达"
         LmsError.Empty -> "队列为空，请先选择音乐"
-        LmsError.Unsupported -> "当前 Daphile 版本不支持该功能"
+        LmsError.Unsupported -> "当前主机不支持该功能"
         else -> error.message ?: "网络连接失败"
     }
     else -> error.message ?: "操作失败，请重试"

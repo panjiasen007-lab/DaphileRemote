@@ -111,6 +111,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.daphile.remote.data.model.ConnectionState
 import com.daphile.remote.data.model.HostPowerAction
+import com.daphile.remote.data.model.HostType
 import com.daphile.remote.data.model.NowPlaying
 import com.daphile.remote.data.model.Player
 import com.daphile.remote.data.model.ServerConfig
@@ -157,6 +158,7 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
     val lyricsLoading by viewModel.lyricsLoading.collectAsStateWithLifecycle()
     val favorite by viewModel.favorite.collectAsStateWithLifecycle()
     val wakeState by viewModel.wakeState.collectAsStateWithLifecycle()
+    val hostType by viewModel.hostType.collectAsStateWithLifecycle()
     val displaySettings by TrackDisplay.settings.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
@@ -564,6 +566,7 @@ fun NowPlayingScreen(navController: NavController, modifier: Modifier = Modifier
             hostAddress = server?.daphileBaseUrl.orEmpty(),
             wakeState = wakeState,
             wolAvailable = !server?.macAddress.isNullOrBlank(),
+            suspendSupported = hostType != HostType.PICOREPLAYER,
             onDismiss = { showPowerMenu = false },
             onTogglePlayerPower = {
                 showPowerMenu = false

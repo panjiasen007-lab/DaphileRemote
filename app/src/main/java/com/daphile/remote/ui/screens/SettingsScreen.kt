@@ -55,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +69,7 @@ import com.daphile.remote.BuildConfig
 import com.daphile.remote.data.model.ConnectionState
 import com.daphile.remote.data.model.AppLanguage
 import com.daphile.remote.data.model.HostPowerAction
+import com.daphile.remote.data.model.HostType
 import com.daphile.remote.data.model.WakeState
 import com.daphile.remote.data.model.friendlyErrorMessage
 import com.daphile.remote.ui.common.PageHeader
@@ -89,6 +91,7 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     val players by viewModel.players.collectAsStateWithLifecycle()
     val wakeState by viewModel.wakeState.collectAsStateWithLifecycle()
+    val hostType by viewModel.hostType.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -369,9 +372,21 @@ fun SettingsScreen(navController: NavController, modifier: Modifier = Modifier) 
                     PowerButton(t.shutdown, Modifier.weight(1f), error = true) {
                         powerAction = HostPowerAction.Shutdown
                     }
-                    PowerButton(t.suspend, Modifier.weight(1f)) {
+                    PowerButton(
+                        text = t.suspend,
+                        modifier = Modifier.weight(1f),
+                        enabled = hostType != HostType.PICOREPLAYER
+                    ) {
                         powerAction = HostPowerAction.Suspend
                     }
+                }
+                if (hostType == HostType.PICOREPLAYER) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = t.hostSuspendUnsupported,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 val macConfigured = !server?.macAddress.isNullOrBlank()
@@ -815,10 +830,13 @@ private fun PowerButton(
     text: String,
     modifier: Modifier = Modifier,
     error: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .clickable(enabled = enabled, onClick = onClick)
+            .alpha(if (enabled) 1f else 0.4f),
         shape = RoundedCornerShape(10.dp),
         color = if (error) {
             MaterialTheme.colorScheme.errorContainer

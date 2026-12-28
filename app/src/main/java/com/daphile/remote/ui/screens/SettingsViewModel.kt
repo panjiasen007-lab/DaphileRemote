@@ -18,6 +18,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val appSettings = repository.appSettings
     val players = repository.players
     val wakeState = repository.wakeState
+    val hostType = repository.hostType
 
     suspend fun testServer(serverConfig: ServerConfig): ServerInfo =
         repository.testServer(serverConfig)

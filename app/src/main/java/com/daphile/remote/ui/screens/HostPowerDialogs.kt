@@ -41,6 +41,7 @@ fun PowerCenterDialog(
     hostAddress: String,
     wakeState: WakeState,
     wolAvailable: Boolean,
+    suspendSupported: Boolean = true,
     onDismiss: () -> Unit,
     onTogglePlayerPower: () -> Unit,
     onSelectHostAction: (HostPowerAction) -> Unit,
@@ -121,6 +122,7 @@ fun PowerCenterDialog(
                     HostActionButton(
                         label = t.suspend,
                         icon = Icons.Rounded.Settings,
+                        enabled = suspendSupported,
                         modifier = Modifier.weight(1f)
                     ) { onSelectHostAction(HostPowerAction.Suspend) }
                     val waking = wakeState == WakeState.Waking
@@ -135,6 +137,14 @@ fun PowerCenterDialog(
                     )
                 }
                 Spacer(Modifier.height(6.dp))
+                if (!suspendSupported) {
+                    Text(
+                        text = t.hostSuspendUnsupported,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     text = when {
                         !wolAvailable -> t.wolMacMissing

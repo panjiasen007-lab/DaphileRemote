@@ -14,6 +14,7 @@ import com.daphile.remote.data.model.DailyRecommendation
 import com.daphile.remote.data.model.DiscoveredServer
 import com.daphile.remote.data.model.Genre
 import com.daphile.remote.data.model.HostPowerAction
+import com.daphile.remote.data.model.HostType
 import com.daphile.remote.data.model.WakeState
 import com.daphile.remote.data.model.LmsError
 import com.daphile.remote.data.model.LmsException
@@ -126,6 +127,9 @@ class DaphileRepository(
 
     private val _wakeState = MutableStateFlow(WakeState.Idle)
     val wakeState: StateFlow<WakeState> = _wakeState.asStateFlow()
+
+    private val _hostType = MutableStateFlow(HostType.AUTO)
+    val hostType: StateFlow<HostType> = _hostType.asStateFlow()
     private var lastAutoWakeAt = 0L
 
     private var sessionJob: Job? = null
@@ -143,6 +147,12 @@ class DaphileRepository(
                     stopSession()
                 } else {
                     _server.value = serverConfig
+                    _hostType.value = client.resolveHostType(serverConfig)
+                    if (_hostType.value == HostType.AUTO) {
+                        scope.launch {
+                            _hostType.value = client.ensureHostType(serverConfig)
+                        }
+                    }
                     startSession(serverConfig)
                 }
             }
@@ -171,6 +181,7 @@ class DaphileRepository(
         scanJob = null
         _scanStatus.value = null
         _server.value = null
+        _hostType.value = HostType.AUTO
         _connection.value = ConnectionState.Idle
         _players.value = emptyList()
         _currentPlayerId.value = null
@@ -819,6 +830,7 @@ class DaphileRepository(
     suspend fun hostPower(action: HostPowerAction) {
         val serverConfig = _server.value ?: throw LmsException(LmsError.Network, "尚未连接服务器")
         client.hostAction(serverConfig, action)
+        _hostType.value = client.resolveHostType(serverConfig)
     }
 
     /**
@@ -1013,8 +1025,16 @@ class DaphileRepository(
     suspend fun testServer(serverConfig: ServerConfig): ServerInfo = client.serverStatus(serverConfig)
 
     suspend fun saveServer(serverConfig: ServerConfig, makeCurrent: Boolean = true) {
+        client.clearHostTypeCache()
         settings.upsertServer(serverConfig, makeCurrent)
         if (makeCurrent) settings.setCurrentServer(serverConfig.id)
+        if (_server.value?.id == serverConfig.id) {
+            _server.value = serverConfig
+            _hostType.value = client.resolveHostType(serverConfig)
+            if (_hostType.value == HostType.AUTO) {
+                scope.launch { _hostType.value = client.ensureHostType(serverConfig) }
+            }
+        }
     }
 
     suspend fun deleteServer(serverId: String) {
@@ -1134,13 +1154,18 @@ class DaphileRepository(
                             if (isPortOpen(host, 9000)) {
                                 val temp = ServerConfig(id = "discovered-$host", name = host, host = host)
                                 runCatching { client.serverStatus(temp) }.getOrNull()?.let { info ->
+                                    val label = if (client.ensureHostType(temp) == HostType.PICOREPLAYER) {
+                                        "piCorePlayer"
+                                    } else {
+                                        "Daphile"
+                                    }
                                     synchronized(results) {
                                         results.add(
                                             DiscoveredServer(
                                                 host = host,
                                                 port = 9000,
                                                 version = info.version,
-                                                name = "Daphile ($host)"
+                                                name = "$label ($host)"
                                             )
                                         )
                                     }

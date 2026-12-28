@@ -26,6 +26,11 @@ data class ExtraStrings(
     val cacheCleared: String,
     val manageAddress: String,
     val hostPowerHint: String,
+    val hostTypeLabel: String,
+    val hostTypeAuto: String,
+    val hostTypeDaphile: String,
+    val hostTypePicorePlayer: String,
+    val hostSuspendUnsupported: String,
     val hostCommandSent: String,
     val wol: String,
     val wolHint: String,
@@ -527,6 +532,11 @@ data class UiStrings(
     val cacheCleared: String get() = extra.cacheCleared
     val manageAddress: String get() = extra.manageAddress
     val hostPowerHint: String get() = extra.hostPowerHint
+    val hostTypeLabel: String get() = extra.hostTypeLabel
+    val hostTypeAuto: String get() = extra.hostTypeAuto
+    val hostTypeDaphile: String get() = extra.hostTypeDaphile
+    val hostTypePicorePlayer: String get() = extra.hostTypePicorePlayer
+    val hostSuspendUnsupported: String get() = extra.hostSuspendUnsupported
     val hostCommandSent: String get() = extra.hostCommandSent
     val wol: String get() = extra.wol
     val wolHint: String get() = extra.wolHint
@@ -729,7 +739,12 @@ private val zhExtra = ExtraStrings(
     lyricsFileCount = "%d 个 .lrc",
     cacheCleared = "缓存已清除",
     manageAddress = "管理地址 %s",
-    hostPowerHint = "重启与挂起使用 Daphile 官方 Web 快捷方式，关机使用 /cgi-bin/Info?ACTION=shutdown；每次操作都需要二次确认。",
+    hostPowerHint = "主机电源操作使用对应系统的 Web 接口；每次操作都需要二次确认。",
+    hostTypeLabel = "主机类型",
+    hostTypeAuto = "自动检测",
+    hostTypeDaphile = "Daphile",
+    hostTypePicorePlayer = "piCorePlayer",
+    hostSuspendUnsupported = "piCorePlayer 不支持挂起，请使用关机或重启。",
     hostCommandSent = "指令已下发，服务器即将断开",
     wol = "网络唤醒",
     wolHint = "主机需在 BIOS 与网卡中开启网络唤醒（WOL），并与手机处于同一局域网。",
@@ -1207,7 +1222,12 @@ private val enExtra = ExtraStrings(
     lyricsFileCount = "%d .lrc files",
     cacheCleared = "Cover cache cleared",
     manageAddress = "Admin address %s",
-    hostPowerHint = "Restart and suspend use Daphile's official web shortcuts; shutdown uses /cgi-bin/Info?ACTION=shutdown. Every action requires confirmation.",
+    hostPowerHint = "主機電源操作使用對應系統的 Web 介面；每次操作都需要二次確認。",
+    hostTypeLabel = "主機類型",
+    hostTypeAuto = "自動偵測",
+    hostTypeDaphile = "Daphile",
+    hostTypePicorePlayer = "piCorePlayer",
+    hostSuspendUnsupported = "piCorePlayer 不支援暫停，請使用關機或重新啟動。",
     hostCommandSent = "Command sent; the server will disconnect shortly",
     wol = "Wake-on-LAN",
     wolHint = "Enable Wake-on-LAN in the host BIOS and NIC, and keep the phone on the same LAN.",

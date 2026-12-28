@@ -1,5 +1,6 @@
 package com.daphile.remote.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.daphile.remote.data.model.DiscoveredServer
+import com.daphile.remote.data.model.HostType
 import com.daphile.remote.data.model.ServerConfig
 import com.daphile.remote.data.model.ServerInfo
 import com.daphile.remote.data.model.friendlyErrorMessage
@@ -74,6 +77,7 @@ fun ServerEditScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var macAddress by remember { mutableStateOf("") }
+    var hostType by remember { mutableStateOf(HostType.AUTO.key) }
     var initialized by remember { mutableStateOf(false) }
 
     var saving by remember { mutableStateOf(false) }
@@ -98,6 +102,7 @@ fun ServerEditScreen(
             username = existing.username
             password = existing.password
             macAddress = existing.macAddress
+            hostType = existing.hostType.ifBlank { HostType.AUTO.key }
             initialized = true
         }
     }
@@ -136,7 +141,8 @@ fun ServerEditScreen(
             username = username.trim(),
             password = password,
             useHttps = existing?.useHttps ?: false,
-            macAddress = normalizedMac
+            macAddress = normalizedMac,
+            hostType = hostType
         )
     }
 
@@ -223,6 +229,26 @@ fun ServerEditScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = t.hostTypeLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        HostType.AUTO to t.hostTypeAuto,
+                        HostType.DAPHILE to t.hostTypeDaphile,
+                        HostType.PICOREPLAYER to t.hostTypePicorePlayer
+                    ).forEach { (type, label) ->
+                        FilterChip(
+                            selected = hostType == type.key,
+                            onClick = { hostType = type.key },
+                            label = { Text(label, style = MaterialTheme.typography.labelMedium) }
+                        )
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = username,

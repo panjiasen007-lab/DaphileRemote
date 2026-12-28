@@ -332,7 +332,8 @@ class SettingsStore(
                             username = item.optString("username"),
                             password = password,
                             useHttps = item.optBoolean("useHttps", false),
-                            macAddress = item.optString("macAddress")
+                            macAddress = item.optString("macAddress"),
+                            hostType = item.optString("hostType", "auto")
                         )
                     )
                 }
@@ -356,6 +357,7 @@ class SettingsStore(
                     .put("password", crypto.encrypt(server.password))
                     .put("useHttps", server.useHttps)
                     .put("macAddress", server.macAddress)
+                    .put("hostType", server.hostType)
             )
         }
         return array.toString()

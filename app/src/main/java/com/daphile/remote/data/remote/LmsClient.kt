@@ -5,6 +5,7 @@ import com.daphile.remote.data.model.Artist
 import com.daphile.remote.data.model.BrowserItem
 import com.daphile.remote.data.model.Genre
 import com.daphile.remote.data.model.HostPowerAction
+import com.daphile.remote.data.model.HostType
 import com.daphile.remote.data.model.LmsError
 import com.daphile.remote.data.model.LmsException
 import com.daphile.remote.data.model.Paged
@@ -33,6 +34,7 @@ import kotlin.random.Random
 
 class LmsClient {
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
+    private val hostTypeCache = java.util.concurrent.ConcurrentHashMap<String, HostType>()
 
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -345,10 +347,63 @@ class LmsClient {
         request(server, playerId, command.toList())
     }
 
+    /** 读取当前已知主机类型；auto 且尚未探测时返回 AUTO。 */
+    fun resolveHostType(server: ServerConfig): HostType {
+        val configured = HostType.fromKey(server.hostType)
+        if (configured != HostType.AUTO) return configured
+        return hostTypeCache[hostCacheKey(server)] ?: HostType.AUTO
+    }
+
+    /** 手动修改服务器配置后清空自动探测缓存。 */
+    fun clearHostTypeCache() {
+        hostTypeCache.clear()
+    }
+
+    /** 自动探测主机类型并缓存；手动指定时直接返回配置值。 */
+    suspend fun ensureHostType(server: ServerConfig): HostType {
+        val configured = HostType.fromKey(server.hostType)
+        if (configured != HostType.AUTO) return configured
+        val key = hostCacheKey(server)
+        hostTypeCache[key]?.let { return it }
+        val detected = detectHostType(server)
+        hostTypeCache[key] = detected
+        return detected
+    }
+
+    private fun hostCacheKey(server: ServerConfig): String = "${server.host}:${server.daphilePort}"
+
+    /**
+     * piCorePlayer 的主页面位于 /cgi-bin/main.cgi，页面包含 piCorePlayer 版本行；
+     * 达菲管理页不含该关键字。探测失败时维持达菲默认行为，由后续请求给出网络错误。
+     */
+    private suspend fun detectHostType(server: ServerConfig): HostType = withContext(Dispatchers.IO) {
+        val builder = Request.Builder()
+            .url(server.daphileBaseUrl + "/cgi-bin/main.cgi")
+            .get()
+        if (server.username.isNotBlank()) {
+            builder.header("Authorization", Credentials.basic(server.username, server.password))
+        }
+        try {
+            http.newCall(builder.build()).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (body.contains("piCorePlayer", ignoreCase = true)) {
+                    HostType.PICOREPLAYER
+                } else {
+                    HostType.DAPHILE
+                }
+            }
+        } catch (_: IOException) {
+            HostType.DAPHILE
+        }
+    }
+
     suspend fun hostAction(server: ServerConfig, action: HostPowerAction) {
+        val hostType = ensureHostType(server)
+        val path = action.pathFor(hostType)
+            ?: throw LmsException(LmsError.Unsupported, "当前主机不支持${action.title}")
         withContext(Dispatchers.IO) {
             val builder = Request.Builder()
-                .url(server.daphileBaseUrl + action.path)
+                .url(server.daphileBaseUrl + path)
                 .get()
             if (server.username.isNotBlank()) {
                 builder.header("Authorization", Credentials.basic(server.username, server.password))
